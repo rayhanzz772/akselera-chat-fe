@@ -45,7 +45,7 @@ export function PresenceDot({ userId, className = "" }: { userId: string | null 
 			role="img"
 			aria-label="Online"
 			title="Online"
-			className={`absolute right-0 bottom-0 size-3 rounded-full border-2 border-card bg-emerald-500 ${className}`}
+			className={`absolute right-0 bottom-0 size-3 rounded-full border-2 border-card bg-success ${className}`}
 		/>
 	);
 }

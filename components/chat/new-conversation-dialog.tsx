@@ -1,15 +1,19 @@
 "use client";
 
 import { useEffect, useMemo, useState, type SubmitEvent } from "react";
+import { Check, Search } from "lucide-react";
 import { createConversation, getConversations } from "@/lib/api/conversations";
 import { getUsers } from "@/lib/api/users";
 import { mapConversation, uniqueById } from "@/lib/chat/rooms";
 import { initialsFrom } from "@/lib/format/name";
 import { seedPresence } from "@/lib/presence/store";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { PresenceDot } from "@/components/ui/presence";
+import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
 import type { Room, UserSummary } from "@/types/chat";
 
@@ -101,65 +105,96 @@ function NewConversationForm({ onOpenChange, onCreated, onRequestPresence }: New
 	}
 
 	return (
-		<DialogContent>
+		<DialogContent className="sm:max-w-md">
 			<DialogHeader>
 				<DialogTitle>Start a new conversation</DialogTitle>
-				<DialogDescription>Enter the member Email of the person you want to message.</DialogDescription>
+				<DialogDescription>Search by name or email to find the person you want to message.</DialogDescription>
 			</DialogHeader>
 
-			<form className="mt-6 space-y-4" onSubmit={handleSubmit}>
+			<form className="space-y-4" onSubmit={handleSubmit}>
 				<div className="space-y-2">
-					<Input
-						id="user-email"
-						value={userSearch}
-						onChange={(event) => {
-							setUserSearch(event.target.value);
-							setSelectedUser(null);
-						}}
-						placeholder="johndoe@gmail.com"
-						autoFocus
-					/>
+					<Label htmlFor="user-search">Person</Label>
+					<div className="relative">
+						<Search
+							className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+							aria-hidden="true"
+						/>
+						<Input
+							id="user-search"
+							value={userSearch}
+							onChange={(event) => {
+								setUserSearch(event.target.value);
+								setSelectedUser(null);
+							}}
+							placeholder="johndoe@gmail.com"
+							className="pl-9"
+							autoFocus
+						/>
+					</div>
 				</div>
 
+				{isLoadingUsers && (
+					<div className="space-y-1">
+						{Array.from({ length: 3 }).map((_, index) => (
+							<div key={index} className="flex items-center gap-3 p-2">
+								<Skeleton className="size-8 shrink-0 rounded-full" />
+								<div className="flex-1 space-y-1.5">
+									<Skeleton className="h-3 w-1/3" />
+									<Skeleton className="h-3 w-1/2" />
+								</div>
+							</div>
+						))}
+					</div>
+				)}
+
 				{!isLoadingUsers && filteredUsers.length > 0 && (
-					<div className="space-y-2">
-						<p className="text-xs text-muted-foreground">Users</p>
-						<div className="max-h-48 space-y-1 overflow-y-auto">
-							{filteredUsers.map((user) => (
-								<Button
+					<div className="max-h-56 overflow-y-auto rounded-lg border p-1">
+						{filteredUsers.map((user) => {
+							const isSelected = selectedUser?.id === user.id;
+
+							return (
+								<button
 									key={user.id}
 									type="button"
-									variant={selectedUser?.id === user.id ? "default" : "outline"}
-									className="h-auto w-full justify-start px-3 py-2 text-left text-xs"
 									onClick={() => {
 										setSelectedUser(user);
 										setUserSearch(user.email);
 									}}
+									aria-current={isSelected ? "true" : undefined}
+									className={`flex w-full items-center gap-3 rounded-md px-2 py-2 text-left transition-colors hover:bg-accent ${isSelected ? "bg-accent" : ""}`}
 								>
-									<span className="flex items-center gap-2">
-										<span className="relative flex size-7 shrink-0 items-center justify-center rounded-full border text-[10px] font-semibold">
+									<Avatar>
+										<AvatarFallback className="text-[11px] font-semibold">
 											{initialsFrom(user.name)}
-											<PresenceDot userId={user.id} className="size-2.5" />
-										</span>
-										<span className="min-w-0">
-											<span className="block truncate font-medium">{user.name}</span>
-											<span className="block truncate opacity-70">{user.email}</span>
-										</span>
+										</AvatarFallback>
+										<PresenceDot userId={user.id} className="size-2.5" />
+									</Avatar>
+									<span className="min-w-0 flex-1">
+										<span className="block truncate text-sm font-medium">{user.name}</span>
+										<span className="block truncate text-xs text-muted-foreground">{user.email}</span>
 									</span>
-								</Button>
-							))}
-						</div>
+									{isSelected && <Check className="size-4 shrink-0" aria-hidden="true" />}
+								</button>
+							);
+						})}
 					</div>
 				)}
-				{!isLoadingUsers && userSearch && filteredUsers.length === 0 && (
-					<p className="text-sm text-muted-foreground">No users found.</p>
+
+				{!isLoadingUsers && userSearch.trim() && filteredUsers.length === 0 && (
+					<p className="py-2 text-sm text-muted-foreground">No users found.</p>
 				)}
 
-				{error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+				{error && (
+					<p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+						{error}
+					</p>
+				)}
 
 				<DialogFooter>
-					<Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
-					<Button type="submit" disabled={isCreating}>
+					<Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+						Cancel
+					</Button>
+					<Button type="submit" disabled={isCreating || !selectedUser}>
 						{isCreating ? "Creating..." : "Create conversation"}
 					</Button>
 				</DialogFooter>
