@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist } from "next/font/google";
 import { ThemeProvider } from "@/components/ui/theme-provider";
 import { Toaster } from "@/components/ui/toast";
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     siteName: "Akselera",
     images: [
       {
-        url: "/assets/logo/dark.png",
+        url: "/assets/logo/new-dark.png",
         width: 1200,
         height: 630,
         alt: "Akselera Chat",
@@ -35,8 +35,12 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Akselera",
     description: "Internal chat application for Akselera Tech",
-    images: ["/assets/logo/dark.png"],
+    images: ["/assets/logo/new-dark.png"],
   },
+};
+
+export const viewport: Viewport = {
+  colorScheme: "light dark",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

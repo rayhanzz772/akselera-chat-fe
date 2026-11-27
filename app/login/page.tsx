@@ -87,11 +87,13 @@ export default function LoginPage() {
                 <Label htmlFor="email">Email</Label>
                 <Input
                   id="email"
+                  name="email"
                   required
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
                   type="email"
-                  autoComplete="email"
+                  autoComplete="username"
+                  spellCheck={false}
                   placeholder="you@akselera.com"
                 />
               </div>
@@ -99,16 +101,19 @@ export default function LoginPage() {
                 <Label htmlFor="password">Password</Label>
                 <PasswordInput
                   id="password"
+                  name="password"
                   required
                   minLength={8}
                   value={password}
+                  placeholder="************"
                   onChange={(event) => setPassword(event.target.value)}
                   autoComplete="current-password"
+                  enterKeyHint="done"
                 />
               </div>
 
               {error && (
-                <p className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+                <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
                   {error}
                 </p>
               )}

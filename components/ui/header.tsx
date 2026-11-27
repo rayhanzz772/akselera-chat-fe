@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { ChevronDown, LogOut, Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import {
@@ -24,30 +25,32 @@ export function Header({ userName, onLogout, className = "" }: HeaderProps) {
   const { resolvedTheme, setTheme } = useTheme();
 
   return (
-    <header className={`mx-auto flex h-14 w-full shrink-0 items-center justify-between gap-4 px-4 sm:px-6 ${className}`}>
-      <Image
-        src="/assets/logo/dark.png"
-        alt="Akselera Tech"
-        width={240}
-        height={90}
-        priority
-        className="h-10 w-auto object-contain dark:hidden"
-      />
-      <Image
-        src="/assets/logo/white.png"
-        alt="Akselera Tech"
-        width={240}
-        height={90}
-        priority
-        className="hidden h-10 w-auto object-contain dark:block"
-      />
+    <header className={`mx-auto flex h-14 border-b bg-background/80 backdrop-blur w-full shrink-0 items-center justify-between gap-4 px-4 sm:px-6 ${className}`}>
+          <Link href="/" aria-label="Akselera Chat home" className="flex items-center">
+            <Image
+              src="/assets/logo/new-dark.png"
+              alt="Akselera Tech"
+              width={240}
+              height={90}
+              priority
+              className="h-6 w-auto object-contain dark:hidden"
+            />
+            <Image
+              src="/assets/logo/new-white.png"
+              alt="Akselera Tech"
+              width={240}
+              height={90}
+              priority
+              className="hidden h-6 w-auto object-contain dark:block"
+            />
+          </Link>
       <div className="flex items-center gap-3">
         {userName ? (
           <DropdownMenu>
             <DropdownMenuTrigger
               type="button"
               aria-label={`${userName} menu`}
-              className="flex items-center gap-2 rounded-full py-1 pl-1 pr-2 text-sm font-medium outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex items-center gap-2 rounded-lg py-1 pl-1 pr-2 text-sm font-medium outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
             >
               <Avatar>
                 <AvatarFallback className="text-xs font-semibold">

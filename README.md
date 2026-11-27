@@ -1,8 +1,8 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="public/assets/logo/white.png">
-  <img src="public/assets/logo/dark.png" alt="Akselera Tech" width="320">
+  <source media="(prefers-color-scheme: dark)" srcset="public/assets/logo/new-white.png">
+  <img src="public/assets/logo/new-dark.png" alt="Akselera Tech" width="320">
 </picture>
 
 # Akselera Chat
